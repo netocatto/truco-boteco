@@ -3,6 +3,7 @@
   const $ = (id) => document.getElementById(id), par = new URLSearchParams(location.search);
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';');
   G.lembra = (k, v) => { try { const K = 'truco_' + k, S = par.has('aba') ? sessionStorage : localStorage; if (v === undefined) return S.getItem(K); if (v === null) S.removeItem(K); else S.setItem(K, v); } catch { } return null; };
+  const hist = (f, u) => { try { history[f]({ m: 1 }, '', u); } catch { } };
   const { AV, Som, Rede, TRUCO } = G;
   const cache = {}; const poe = (id, h) => { if (cache[id] !== h) { cache[id] = h; $(id).innerHTML = h; return true; } return false; };
   const NP = { d: 'ouros', e: '', s: 'espadas', h: 'copas', c: 'paus' };
@@ -50,8 +51,8 @@
     v = null; sentadosAntes = null;
     try {
       con = await (q.treino ? Rede.treino(o) : Rede.online(o)); G.__con = con;
-      if (!q.treino) { const u = new URL(location.href); u.searchParams.set('sala', con.codigo); history.replaceState(null, '', u); }
-      history.pushState({ m: 1 }, ''); status(''); acorda(); if (v) pinta();
+      if (!q.treino) { const u = new URL(location.href); u.searchParams.set('sala', con.codigo); hist('replaceState', u.href); }
+      hist('pushState'); status(''); acorda(); if (v) pinta();
     } catch (e) { con = null; status(''); $('erro').textContent = e.message; mostra('entrada'); }
     abrindo = false; $('btEntrar').disabled = false;
   }
@@ -63,7 +64,7 @@
 
   function sair() {
     const x = con; con = null; v = null; if (x) x.sair(); G.lembra('volta', null); if (trava) { trava.release().catch(() => { }); trava = null; }
-    const u = new URL(location.href); u.searchParams.delete('sala'); history.replaceState(null, '', u); $('criar').hidden = false; $('cod').value = '';
+    const u = new URL(location.href); u.searchParams.delete('sala'); hist('replaceState', u.href); $('criar').hidden = false; $('cod').value = '';
     $('zoeira').hidden = $('cartaz').hidden = $('pergunta').hidden = true; $('baloes').innerHTML = ''; status(''); mostra('entrada'); rolaAv();
   }
   function confirma() {
@@ -71,7 +72,7 @@
     $('caixa').innerHTML = `<div role="dialog" aria-modal="true"><p>${t}</p><button class="bt papel" data-r="0">Ficar</button><button class="bt ouro" data-r="1">Sair</button></div>`; $('caixa').hidden = false;
   }
   $('caixa').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; $('caixa').hidden = true; if (b.dataset.r === '1') sair(); });
-  addEventListener('popstate', () => { if (!con) return; history.pushState({ m: 1 }, ''); if (!$('zoeira').hidden) { $('zoeira').hidden = true; return; } confirma(); });
+  addEventListener('popstate', () => { if (!con) return; hist('pushState'); if (!$('zoeira').hidden) { $('zoeira').hidden = true; return; } confirma(); });
   $('btSair').onclick = $('btSairLb').onclick = confirma;
 
   // ---------------------------------------------------------------- sala de espera
