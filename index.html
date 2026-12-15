@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Truco do Boteco</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Truco paulista online no celular, para 2 ou 4 jogadores. Crie a sala, mande o código e jogue.">
+<meta name="theme-color" content="#8a1c19">
+<meta property="og:title" content="Truco do Boteco">
+<meta property="og:description" content="Puxa uma cadeira: truco paulista, mano a mano ou em duplas.">
+<meta property="og:image" content="https://netocatto.github.io/truco-boteco/icone-512.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Truco">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icone-192.png">
+<link rel="apple-touch-icon" href="icone-192.png">
+<link rel="preload" href="fonts/alfa.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<main id="entrada" class="tela">
+  <header class="capa">
+    <div class="leque" id="leque" aria-hidden="true"></div>
+    <h1>Truco</h1>
+    <p>a mesa do boteco, no celular</p>
+  </header>
+  <div class="lousa">
+    <div class="campo"><span id="rotAv">Quem é você no boteco?</span><div id="avs" role="radiogroup" aria-labelledby="rotAv"></div></div>
+    <div class="campo"><label for="nome">Seu nome</label><input id="nome" maxlength="12" autocomplete="nickname" placeholder="Como te chamam"></div>
+    <form id="fEntrar">
+      <div class="campo"><label for="cod">Código da sala</label>
+      <input id="cod" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABC7"></div>
+      <button class="bt ouro" id="btEntrar">Entrar na sala</button>
+    </form>
+    <p class="erro" id="erro" role="alert"></p>
+    <div id="criar">
+      <p class="ou">ou crie uma sala nova</p>
+      <div class="dois"><button class="bt papel" data-criar="2">2 jogadores<small>1 contra 1</small></button><button class="bt papel" data-criar="4">4 jogadores<small>2 duplas</small></button></div>
+      <p class="ou">sozinho? treine contra os robôs</p>
+      <div class="dois"><button class="bt linha" data-treino="2">1 contra 1</button><button class="bt linha" data-treino="4">Em duplas</button></div>
+    </div>
+  </div>
+</main>
+
+<main id="lobby" class="tela" hidden>
+  <div class="lousa alta">
+    <p class="ou">código da sala</p>
+    <div id="lbCod"></div>
+    <button class="bt verde" id="btConvite">Chamar a turma</button>
+    <p class="aviso" id="lbAviso"></p>
+  </div>
+  <div id="lbMesa"></div>
+  <div class="lbPe"><button class="bt ouro" id="btComecar">Começar</button><button class="bt escuro" id="btSairLb">Sair</button></div>
+</main>
+
+<main id="jogo" hidden>
+  <div id="palco">
+    <div id="placar"></div>
+    <div id="tampo" aria-hidden="true"></div>
+    <div id="lugares"></div>
+    <div id="cartas" aria-live="polite"></div>
+    <div id="pilula"></div>
+    <div id="mao"></div>
+    <div id="acoes"><button class="bt ouro" id="btTruco">Truco!</button><button class="bt papel" id="btCobre" aria-pressed="false">Virar</button><button class="bt escuro" id="btZoar">Zoar</button></div>
+    <button class="redondo" id="btSair" aria-label="Sair da mesa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <button class="redondo" id="btSom" aria-label="Som"></button>
+    <div id="baloes"></div>
+    <div id="cartaz" hidden></div>
+    <div id="pergunta" hidden></div>
+    <div id="zoeira" hidden></div>
+  </div>
+</main>
+<div id="status" role="status"></div>
+<div id="caixa" hidden></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script src="jogo.js"></script>
+<script src="avatares.js"></script>
+<script src="sala.js"></script>
+<script src="sons.js"></script>
+<script src="rede.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
