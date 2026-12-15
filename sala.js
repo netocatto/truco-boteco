@@ -86,7 +86,7 @@
       for (let i = 0; i < this.n; i++) if (!this.lug[i]) this.lug[i] = this.robo();
       this.fase = 'jogo'; this.j = new G.Jogo(this.n); this.j.novaMao(); this.anda();
     }
-    marca() { const j = this.j; return j ? [this.partida || 0, j.dono, j.pts[0], j.pts[1], j.vazas.length, j.mesa.length, j.fase, j.pedido ? j.pedido.v : 0].join('.') : 'lobby'; }
+    marca() { const j = this.j; return j && j.vazas ? [this.partida || 0, j.dono, j.pts[0], j.pts[1], j.vazas.length, j.mesa.length, j.fase, j.pedido ? j.pedido.v : 0].join('.') : 'lobby'; }
 
     // Depois de qualquer mudança: avisa, agenda o próximo passo e manda as visões
     anda() {
@@ -120,7 +120,7 @@
         lug: this.lug.map((l, i) => l && { uid: l.uid, nome: l.nome, av: l.av, bot: l.bot, off: !!l.caiu, aus: !!l.aus, auto: !!this.auto(i) }) };
       if (!j) return v;
       Object.assign(v, { fase: j.fase, pts: j.pts, partidas: j.partidas, dono: j.dono });
-      if (j.fase === 'pronto') return v;
+      if (j.fase === 'pronto' || !j.vazas) return v;
       const par = s >= 0 && this.n === 4 ? (s + 2) % 4 : -1;
       Object.assign(v, {
         vira: j.vira, valor: j.valor, vez: j.vez, vazas: j.vazas, ganhou: j.ganhou, qtd: j.maos.map((m) => m.length),

@@ -105,7 +105,6 @@
         primeira = false; novos.sort((a, b) => a.k - b.k).forEach((e) => { if (e.t === 'passa') passou = true; else o.aviso(e); });
       }));
       const pres = () => { presNo = base + '/presenca/' + db.uid; db.onDisconnectRemove(presNo); db.set(presNo, true); };
-      unsub.push(db.onValue(base + '/presenca/' + db.uid, (x) => { if (x === null && conectado && presNo && !c.fim) db.set(presNo, true); }));   // recarregou rápido demais
       unsub.push(db.onConnected((on) => { conectado = on; if (on) { pulsoEm = Date.now(); pres(); } else o.status('Sem internet. Tentando voltar...'); }));
       if (entrar) pede('join', { nome: o.nome, av: o.av });
       let ant = Date.now();
@@ -142,7 +141,7 @@
       db.push(no() + '/inbox', m).catch((e) => console.warn('[sala]', e && e.message)); return m.req;
     }
 
-    c.acao = (b) => { if (sala) sala.acao(db.uid, b); else pede('action', b); };
+    c.acao = (b) => { if (b.a === 'oi' && presNo && !sala) { db.onDisconnectRemove(presNo); db.set(presNo, true); } if (sala) sala.acao(db.uid, b); else pede('action', b); };
     c.sair = () => {
       if (c.fim) return; c.fim = true;
       if (sala) {

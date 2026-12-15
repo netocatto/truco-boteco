@@ -215,7 +215,7 @@
   const faixa = (a, b, ms) => cartaz(`<div class="faixa"><h2>${a}</h2>${b ? `<p>${b}</p>` : ''}</div>`, ms || 2300);
 
   // ---------------------------------------------------------------- o que chega da sala
-  let fila = [];
+  let fila = [], ultOi = 0;
   function visao(x) {
     if (x.jogo !== 'truco') return;
     const a = v; v = x; fimEm = x.falta ? Date.now() + x.falta : 0;
@@ -224,6 +224,8 @@
     const vezAntes = a && a.fase === 'joga' && a.vez === a.eu, vezAgora = x.fase === 'joga' && x.vez === x.eu;
     pinta();
     if (vezAgora && !vezAntes) { Som.toca('vez'); Som.vibra(40); }
+    // a queda antiga chegou depois da volta: avisa que continua aqui
+    const l = x.lug[x.eu]; if (l && l.off && document.visibilityState === 'visible' && Date.now() - ultOi > 3000) { ultOi = Date.now(); con && con.acao({ a: 'oi' }); }
     const f = fila; fila = []; f.forEach(aviso);
   }
   function aviso(e) {

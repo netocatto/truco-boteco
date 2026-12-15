@@ -41,5 +41,5 @@
     if (!ligado || !ss) return;
     try { ss.cancel(); const u = new SpeechSynthesisUtterance(txt); u.lang = 'pt-BR'; if (voz) u.voice = voz; u.pitch = Math.min(2, tom || 1); u.rate = grito ? .95 : 1.1; u.volume = 1; ss.speak(u); } catch { }
   }
-  G.Som = { destrava, toca, fala, get ligado() { return ligado; }, set ligado(v) { ligado = v; if (!v && ss) ss.cancel(); }, vibra(p) { try { navigator.vibrate && navigator.vibrate(p); } catch { } } };
+  G.Som = { destrava, toca, fala, get ligado() { return ligado; }, set ligado(v) { ligado = v; if (!v && ss) ss.cancel(); }, vibra(p) { try { if (navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(p); } catch { } } };
 })(window);
