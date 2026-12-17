@@ -30,7 +30,7 @@
   // ---------------------------------------------------------------- entrada
   $('leque').innerHTML = ['7d', 'As', '7h', '4c'].map((c, i) => carta(c, 70, `left:${[22, 68, 118, 166][i]}px;top:${[16, 4, 4, 16][i]}px;transform:rotate(${[-20, -7, 7, 20][i]}deg)`)).join('');
   $('avs').innerHTML = AV.LISTA.map((k) => `<button type="button" role="radio" data-av="${k}" aria-checked="${k === av}">${AV.tampa(k)}${AV.A[k].nome}</button>`).join('');
-  $('nome').value = G.lembra('nome') || '';
+  $('nome').value = G.MESA_TV && G.Sessao.nome() || G.lembra('nome') || '';
   const codURL = Rede.limpa(par.get('sala')); if (codURL) { $('cod').value = codURL; $('criar').hidden = true; }
   const rolaAv = () => { const b = $('avs').querySelector('[aria-checked=true]'); if (b) $('avs').scrollLeft = b.offsetLeft - $('avs').clientWidth / 2 + b.offsetWidth / 2; };
   rolaAv(); addEventListener('load', rolaAv);
@@ -38,7 +38,7 @@
   $('cod').addEventListener('input', () => { $('cod').value = Rede.limpa($('cod').value); });
   $('fEntrar').addEventListener('submit', (e) => { e.preventDefault(); const c = Rede.limpa($('cod').value); if (c.length < 4) { $('erro').textContent = 'O código tem 4 caracteres, como ABC7.'; return; } abre({ codigo: c }); });
   $('criar').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.criar) abre({ n: +b.dataset.criar }); else if (b.dataset.treino) abre({ n: +b.dataset.treino, treino: true }); });
-  Som.ligado = G.lembra('som') !== '0';
+  const kSom = G.MESA_TV ? 'somtv' : 'som'; Som.ligado = G.MESA_TV ? G.lembra(kSom) === '1' : G.lembra(kSom) !== '0';      // com a TV, o som sai dela
 
   async function abre(q) {
     if (abrindo || con) return;
@@ -69,9 +69,10 @@
   }
   function confirma() {
     const t = v && v.fase === 'lobby' ? 'Sair desta sala?' : con && con.treino ? 'Parar o treino?' : 'Levantar da mesa? Um robô fica no seu lugar.';
-    $('caixa').innerHTML = `<div role="dialog" aria-modal="true"><p>${t}</p><button class="bt papel" data-r="0">Ficar</button><button class="bt ouro" data-r="1">Sair</button></div>`; $('caixa').hidden = false;
+    $('caixa').innerHTML = `<div role="dialog" aria-modal="true"><p>${t}</p><button class="bt papel" data-r="0">Ficar</button><button class="bt ouro" data-r="1">Sair</button>${v && v.tv && v.eu === v.chefe && v.fase !== 'lobby' ? '<button class="bt papel" style="grid-column:1/-1" data-r="2">Encerrar a partida para todos</button>' : ''}</div>`; $('caixa').hidden = false;
   }
-  $('caixa').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; $('caixa').hidden = true; if (b.dataset.r === '1') sair(); });
+  $('caixa').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; $('caixa').hidden = true; if (b.dataset.r === '1') sair(); if (b.dataset.r === '2') con.acao({ a: 'lobby' }); });
+  if ($('tvAdm')) $('tvAdm').addEventListener('click', (e) => { const b = e.target.closest('[data-tv]'); if (b && !b.disabled) con.acao(b.dataset.tv === 'menu' ? { a: 'menu' } : { a: 'modo', q: b.dataset.tv }); });
   addEventListener('popstate', () => { if (!con) return; hist('pushState'); if (!$('zoeira').hidden) { $('zoeira').hidden = true; return; } confirma(); });
   $('btSair').onclick = $('btSairLb').onclick = confirma;
 
@@ -91,6 +92,7 @@
     const tem = v.lug.filter(Boolean).length, falta = v.n - tem, chefe = v.eu === v.chefe;
     $('lbAviso').textContent = falta ? (falta === 1 ? 'Falta 1 pessoa.' : `Faltam ${falta} pessoas.`) + (chefe ? ' Se começar agora, robôs completam a mesa.' : '') : 'Mesa completa!';
     $('btComecar').disabled = !chefe; $('btComecar').textContent = !chefe ? `Esperando ${v.lug[v.chefe] ? v.lug[v.chefe].nome : ''}` : falta ? 'Começar com robôs' : 'Começar';
+    if (v.tv) poe('tvAdm', !chefe ? '' : `<p class="ou">Como vai ser?</p><div class="dois"><button class="bt ${v.modo === 'ind' ? 'ouro' : 'papel'}" data-tv="ind" ${v.gente > 2 ? 'disabled' : ''}>1 contra 1<small>${v.gente > 2 ? 'só com 2 pessoas' : 'cada um por si'}</small></button><button class="bt ${v.modo === 'dup' ? 'ouro' : 'papel'}" data-tv="dup">Duplas<small>${v.gente < 4 ? 'robôs completam' : '2 contra 2'}</small></button></div><button class="bt linha" data-tv="menu">Voltar ao menu na TV</button>`);
     if (sentadosAntes !== null && tem > sentadosAntes) Som.toca('vez'); sentadosAntes = tem;
   }
 
@@ -174,7 +176,7 @@
     } else if (v.fase === 'fim') {
       const g = v.res.t, ganhei = g === t, cs = v.lug.map((l, i) => [l, i]).filter((x) => x[1] % 2 === g);
       h = `<div class="fim"><h2>${ganhei ? (dupla() ? 'Ganhamos!' : 'Você ganhou!') : 'Perdemos...'.replace('Perdemos', dupla() ? 'Perdemos' : 'Você perdeu')}</h2><p>${v.pts[g]} a ${v.pts[1 - g]}. ${ganhei ? 'A conta é deles.' : 'A conta é ' + (dupla() ? 'nossa.' : 'sua.')}</p><div class="tc">${cs.map(([l, i]) => `<div>${AV.tampa(l.av, corT(i), true)}${esc(l.nome)}</div>`).join('')}</div><p>Partidas: ${esc(nos())} ${v.partidas[t]} x ${v.partidas[1 - t]} ${esc(eles())}</p></div>
-        <div class="qd"><button class="bt ouro alfa cheio" data-x="denovo">Jogar de novo</button><button class="bt papel cheio" data-x="sair">Sair</button></div>`;
+        ${v.tv ? (v.eu === v.chefe ? '<div class="qd"><button class="bt ouro alfa cheio" data-x="denovo">Jogar de novo</button><button class="bt papel cheio" data-x="lobby">Mudar os times</button></div>' : '<div class="qd"><div class="qm"><span>' + esc((v.lug[v.chefe] || {}).nome || "O administrador") + ' escolhe se tem outra.</span></div></div>') : `<div class="qd"><button class="bt ouro alfa cheio" data-x="denovo">Jogar de novo</button><button class="bt papel cheio" data-x="sair">Sair</button></div>`}`;
     }
     if (poe('pergunta', h)) $('zoeira').hidden = true;
     $('pergunta').hidden = !h;
@@ -184,7 +186,7 @@
   $('mao').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b || b.disabled || tocou === v.m) return; tocou = v.m; const m = v.m; setTimeout(() => { if (tocou === m) tocou = ''; }, 2500); manda({ a: 'joga', i: +b.dataset.i, cob: cobrir }); cobrir = false; });
   $('btTruco').onclick = () => manda({ a: 'truco' });
   $('btCobre').onclick = () => { cobrir = !cobrir; pinta(); };
-  $('pergunta').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; const d = b.dataset; if (d.r) manda({ a: 'resp', r: d.r }); else if (d.onze) manda({ a: 'onze', joga: d.onze === '1' }); else if (d.x === 'denovo') manda({ a: 'denovo' }); else if (d.x === 'sair') sair(); });
+  $('pergunta').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; const d = b.dataset; if (d.r) manda({ a: 'resp', r: d.r }); else if (d.onze) manda({ a: 'onze', joga: d.onze === '1' }); else if (d.x === 'denovo') manda({ a: 'denovo' }); else if (d.x === 'lobby') manda({ a: 'lobby' }); else if (d.x === 'sair') sair(); });
 
   // ---------------------------------------------------------------- zoeira
   function abreZoeira() {
@@ -197,7 +199,7 @@
   $('zoeira').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; const d = b.dataset; if (d.p) { alvo = +d.p; abreZoeira(); return; } if (d.f) con.acao({ a: 'frase', i: +d.f }); if (d.q) con.acao({ a: 'item', q: d.q, p: alvo }); $('zoeira').hidden = true; });
   $('tampo').parentNode.addEventListener('pointerdown', (e) => { if (!$('zoeira').hidden && !e.target.closest('#zoeira,#btZoar')) $('zoeira').hidden = true; });
   const alto = () => { $('btSom').innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/>${Som.ligado ? '<path d="M17 9q2 3 0 6M20 6q4 6 0 12"/>' : '<path d="M17 9l5 6M22 9l-5 6"/>'}</svg>`; $('btSom').setAttribute('aria-pressed', Som.ligado); };
-  alto(); $('btSom').onclick = () => { Som.ligado = !Som.ligado; G.lembra('som', Som.ligado ? '1' : '0'); alto(); Som.toca('vez'); };
+  alto(); $('btSom').onclick = () => { Som.ligado = !Som.ligado; G.lembra(kSom, Som.ligado ? '1' : '0'); alto(); Som.toca('vez'); };
 
   function balao(s, txt) {
     const r = rel(s), [x, y] = meio(s), d = document.createElement('div'); d.className = 'balao' + (r === 0 ? ' cima' : ''); d.textContent = txt; $('baloes').querySelectorAll(`[data-s="${s}"]`).forEach((b) => b.remove()); d.dataset.s = s; $('baloes').append(d);
@@ -252,6 +254,6 @@
     }
   }
   addEventListener('resize', () => { if (!$('jogo').hidden) { mede(); for (const k in cache) if (k !== 'naMesa') delete cache[k]; pinta(); } });
-  mede();
+  mede(); if (G.MESA_TV && G.Sessao.conhece(G.MESA_TV) && $('nome').value) $('fEntrar').requestSubmit();
   if (!par.has('mock')) setTimeout(Rede.aquece, 600); else if (par.get('mock')) Rede.aquece();
 })(window);
